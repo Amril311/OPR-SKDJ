@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Report Generator</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --gh-bg: #f6f8fa;
+            --gh-border: #d0d7de;
+            --gh-success: #2da44e;
+            --gh-success-hover: #2c974b;
+        }
+        body { 
+            background-color: var(--gh-bg); 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            color: #24292f;
+        }
+        .container { max-width: 900px; margin-top: 50px; }
+        .card { 
+            border: 1px solid var(--gh-border); 
+            border-radius: 6px; 
+            box-shadow: none;
+        }
+        .card-header {
+            background-color: #f6f8fa;
+            border-bottom: 1px solid var(--gh-border);
+            font-weight: 600;
+            padding: 16px;
+        }
+        .form-label { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+        .form-control {
+            border: 1px solid var(--gh-border);
+            border-radius: 6px;
+            font-size: 14px;
+            padding: 5px 12px;
+        }
+        .form-control:focus {
+            border-color: #0969da;
+            box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.3);
+        }
+        .btn-gh {
+            background-color: var(--gh-success);
+            color: white;
+            font-weight: 600;
+            border: 1px solid rgba(27, 31, 36, 0.15);
+            border-radius: 6px;
+            padding: 8px 16px;
+        }
+        .btn-gh:hover { background-color: var(--gh-success-hover); color: white; }
+
+        /* PDF Layout (Hidden) */
+        #pdf-content {
+            display: none;
+            width: 750px;
+            padding: 30px;
+            background: white;
+        }
+        .report-table { width: 100%; border-collapse: collapse; }
+        .report-table th, .report-table td {
+            border: 1px solid #333;
+            padding: 8px 12px;
+            font-size: 13px;
+        }
+        .report-table th { background-color: #f0f0f0; width: 25%; }
+        .header-title { text-align: center; border-bottom: 2px solid #333; margin-bottom: 20px; padding-bottom: 10px; }
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .image-grid img { width: 100%; height: 180px; object-fit: cover; border: 1px solid #333; }
+    </style>
+</head>
+<body>
+
+<div class="container mb-5">
+    <div class="card">
+        <div class="card-header">
+            Sediakan Laporan Baru (Format Rasmi)
+        </div>
+        <div class="card-body p-4">
+            <form id="reportForm">
+                <div class="mb-3">
+                    <label class="form-label">Nama Program / Aktiviti</label>
+                    <input type="text" id="progName" class="form-control" required>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Anjuran</label>
+                        <input type="text" id="organizer" class="form-control">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Tarikh</label>
+                        <input type="date" id="date" class="form-control">
+                    </div>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Masa</label>
+                        <input type="text" id="time" class="form-control" placeholder="Cth: 08:00 Pagi">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Tempat</label>
+                        <input type="text" id="location" class="form-control">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Sasaran</label>
+                    <input type="text" id="target" class="form-control">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Objektif</label>
+                    <textarea id="objective" class="form-control" rows="2"></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Ringkasan Aktiviti</label>
+                    <textarea id="activity" class="form-control" rows="4"></textarea>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">Muat Naik Gambar (Grid 3x2 - Maks 6)</label>
+                    <input type="file" id="imageInput" class="form-control" accept="image/*" multiple>
+                </div>
+                <button type="button" onclick="generatePDF()" class="btn btn-gh w-100">JANA PDF SEKARANG</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div id="pdf-content">
+    <div class="header-title">
+        <h3>LAPORAN AKTIVITI / PROGRAM</h3>
+    </div>
+    <table class="report-table">
+        <tr><th>Nama Program</th><td id="outProgName"></td></tr>
+        <tr><th>Anjuran</th><td id="outOrganizer"></td></tr>
+        <tr><th>Tarikh / Masa</th><td><span id="outDate"></span> | <span id="outTime"></span></td></tr>
+        <tr><th>Tempat</th><td id="outLocation"></td></tr>
+        <tr><th>Sasaran</th><td id="outTarget"></td></tr>
+        <tr><th>Objektif</th><td id="outObjective"></td></tr>
+        <tr><th colspan="2">Butiran Aktiviti</th></tr>
+        <tr><td colspan="2" id="outActivity" style="height: 150px; vertical-align: top;"></td></tr>
+    </table>
+    <div class="image-grid" id="imageGrid"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+    async function generatePDF() {
+        // Map data
+        document.getElementById('outProgName').innerText = document.getElementById('progName').value || '-';
+        document.getElementById('outOrganizer').innerText = document.getElementById('organizer').value || '-';
+        document.getElementById('outDate').innerText = document.getElementById('date').value || '-';
+        document.getElementById('outTime').innerText = document.getElementById('time').value || '-';
+        document.getElementById('outLocation').innerText = document.getElementById('location').value || '-';
+        document.getElementById('outTarget').innerText = document.getElementById('target').value || '-';
+        document.getElementById('outObjective').innerText = document.getElementById('objective').value || '-';
+        document.getElementById('outActivity').innerText = document.getElementById('activity').value || '-';
+
+        const imageGrid = document.getElementById('imageGrid');
+        imageGrid.innerHTML = '';
+        const files = document.getElementById('imageInput').files;
+
+        if (files.length > 0) {
+            const promises = Array.from(files).slice(0, 6).map(file => {
+                return new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const img = document.createElement('img');
+                        img.src = e.target.result;
+                        imageGrid.appendChild(img);
+                        resolve();
+                    };
+                    reader.readAsDataURL(file);
+                });
+            });
+            await Promise.all(promises);
+        }
+
+        const element = document.getElementById('pdf-content');
+        element.style.display = 'block';
+        
+        const opt = {
+            margin: 0.3,
+            filename: 'Laporan_' + (document.getElementById('progName').value || 'Aktiviti') + '.pdf',
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2, useCORS: true },
+            jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+        };
+
+        html2pdf().set(opt).from(element).save().then(() => {
+            element.style.display = 'none';
+        });
+    }
+</script>
+
+</body>
+</html>
